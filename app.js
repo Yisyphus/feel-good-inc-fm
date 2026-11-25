@@ -50,7 +50,19 @@ const key = s => (s.a + '|' + s.t).toLowerCase();
 // - signed in, the cloud (cloud.js) keeps the shared copy, and the newest copy wins.
 let HELPER = false, helperOpens = false;   // helperOpens: this PC's helper opens links in the browser (older ones opened Documents)
 const NEEDS_PC = 'That works in the installed app (Settings > My stuff > Get the Windows app). On the website you can paste a YouTube link instead.';
+function presetLikes() {
+  lib.presetDone = lib.presetDone || [];
+  (R.presetLikes || []).forEach(k => {
+    if (lib.presetDone.includes(k)) return;
+    lib.presetDone.push(k);
+    if ((lib.fav || []).some(f => f.key === k) || ((lib.del || {}).fav || {})[k]) return;
+    const line = (R.catalog || []).find(x => (x.a + '|' + x.t).toLowerCase() === k); if (!line) return;
+    const v = (R.catalogIds || {})[k];
+    lib.fav = lib.fav || []; lib.fav.push({ key: k, a: line.a, t: line.t, id: v ? v.id : null, tags: (line.tags || []).slice(), genre: line.genre || '', ts: Date.now() });
+  });
+}
 function normalizeLib() {
+  presetLikes();
   if (lib.cacheV !== 2) { lib.cache = {}; lib.cacheV = 2; } // earlier versions cached some wrong videos; search again with the stricter matching
   lib.used = lib.used || {}; lib.b = lib.b || 0; lib.trim = lib.trim || {}; lib.disc = lib.disc || {}; lib.cache = lib.cache || {}; lib.user = lib.user || []; lib.removed = lib.removed || []; lib.lists = lib.lists || [];
   S = Object.assign(S, lib.settings || {});

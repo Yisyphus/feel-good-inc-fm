@@ -145,6 +145,9 @@ window.RADIO = window.RADIO || {};
   // The desktop app's own voices (Kokoro) read some words differently from Edge's: these come first, then R.sayAs.
   // Two playlists the family fills for Rim (the owner adds the songs here, as 'Artist|Title|YouTube id'). A list shows in
   // Playlists once it has songs. Luna may name them and say a word about them (the owner's choice, 16 November 2026).
+  // Songs already liked for Rim (the owner's picks): each goes into her Liked Songs once, on every device. If she unlikes
+  // one, it stays unliked. Keys are 'artist|title' in lower case, as in the catalog.
+  R.presetLikes = ['the flaming lips|yoshimi battles the pink robots, pt. 1'];
   R.giftLists = [
     { key: 'gift-uncle', name: "Uncle's Favorites", color: '#00e5ff', sticker: 'cassette', songs: [
       'Radiohead|Subterranean Homesick Alien|d1tQFX_9ct0',

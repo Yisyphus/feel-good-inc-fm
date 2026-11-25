@@ -1,11 +1,11 @@
 {
  "files": {
-  "app.js": "429e350cf86ec79a",
+  "app.js": "1188a8c3b48ea25c",
   "aqua.webp": "4310b43a42030e04",
   "bg.webp": "2c55ada11354d1bc",
   "check.html": "45ae02f4328db3c4",
   "cloud.js": "577b531eb9d27b9b",
-  "content.js": "e90c141fdd35b1c7",
+  "content.js": "9c5e7b851bc6a865",
   "content_ads.js": "48a9d8c0d8be7da7",
   "content_albums.js": "2eab2802c46b4b79",
   "content_catalog.js": "2b15b6e6d98bbb7c",
@@ -18,10 +18,10 @@
   "content_trivia.js": "0c99eded051486d8",
   "firebase-config.js": "2f564483690cf7d0",
   "icon.png": "9219fcf96a8f3b7c",
-  "index.html": "7a7e92efe6a433ad",
+  "index.html": "a35adac061baf5a7",
   "jingles.js": "7f59ee5d7730845e",
   "stickers.js": "2e454ec8e83c28a4"
  },
  "server": "0efd49e271e02aeb",
- "version": "2026-11-25T16:24:58Z"
+ "version": "2026-11-25T16:37:08Z"
 }
