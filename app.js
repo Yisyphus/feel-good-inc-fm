@@ -576,6 +576,7 @@ async function startSong(s, startVol, fadeInMs = 0, outMs = fadeMs()) {
   else fadeP(old, 0, Math.max(1, outMs)).then(stopOld);
   setNow(s);
   armStartWatch();
+  usagePlay(s);
   if (fadeInMs) fadeP(np, S.vol, fadeInMs);
   if (!s.podcast && !s.focus && !s.album) {   // remembered across sessions, so the radio does not replay the same songs every time it opens
     lib.hist = lib.hist || []; lib.hist.push({ k: s.key, a: s.a }); if (lib.hist.length > 400) lib.hist.splice(0, lib.hist.length - 400); saveLib();
@@ -2783,9 +2784,21 @@ $('btnCheckPc').onclick = () => window.open('check.html', '_blank', 'noopener');
 
 // ---------- usage log: when the radio is used (day, start, minutes played, website or app), nothing else ----------
 // One line per listening session in the rim-fm database (Cloud.logUsage), readable only by the radio's owner
-// (report.html, or the private usage-report job). No sign-in needed, and nothing about what was played or searched.
+// (report.html, or the private usage-report job). No sign-in needed. Since 25 November 2026 (the owner's choice) it also lists the songs played, never what was searched.
 let usage = null, usageDirty = false;
-function usageWrite() { if (!usage || !window.Cloud || !Cloud.logUsage) return; usageDirty = false; Cloud.logUsage(usage.id, { day: usage.day, start: usage.start, minutes: usage.minutes, where: usage.where, fresh: usage.fresh, device: usage.device, code: (window.Cloud && Cloud.code) || '', lastSeen: new Date().toISOString() }); }
+function usageWrite() { if (!usage || !window.Cloud || !Cloud.logUsage) return; usageDirty = false; Cloud.logUsage(usage.id, { day: usage.day, start: usage.start, minutes: usage.minutes, where: usage.where, fresh: usage.fresh, device: usage.device, code: (window.Cloud && Cloud.code) || '', played: (usage.played || []).map(x => ({ at: x.at, s: x.s, k: x.k, sec: x.sec })), lastSeen: new Date().toISOString() }); }
+// Each song, podcast or homework track that starts: the time, its name, what kind, and how long it was listened to
+// (only while playing, so a skip shows as a few seconds). At most 300 per session.
+let usageCur = null;
+setInterval(() => { if (usageCur && playing && !globalPaused && !busy) usageCur.sec += 5; }, 5000);
+function usagePlay(s) {
+  if (!usage || !s) return;
+  const kind = s.podcast ? 'podcast' : s.focus ? 'homework' : s.album ? 'album' : batch && batch.id && /^list:gift-/.test(batch.id) ? 'family playlist' : batch && batch.id && /^list:/.test(batch.id) ? 'playlist' : s.gift ? 'family song' : 'radio';
+  usage.played = usage.played || [];
+  if (usage.played.length >= 300) return;
+  usageCur = { at: new Date().toTimeString().slice(0, 5), s: ((s.a ? s.a + ' – ' : '') + (s.t || '')).slice(0, 140), k: kind, sec: 0 };
+  usage.played.push(usageCur); usageDirty = true;
+}
 function usageStart() {
   if (usage || !window.Cloud || !Cloud.logUsage || !Cloud.enabled) return;
   const now = new Date();

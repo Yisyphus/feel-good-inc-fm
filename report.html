@@ -34,11 +34,11 @@ label{color:var(--mute);font-size:14px;display:flex;gap:6px;align-items:center;c
 <body>
 <main>
   <h1>Listening report <span>·</span> Feel Good Inc. FM</h1>
-  <p class="lead">When the radio was used: the day, the start time, how many minutes it played, and whether it was the website or the app. Nothing about what was played.</p>
+  <p class="lead">When the radio was used: the day, the start time, how many minutes it played, whether it was the website or the app, and what was played (tap a session's songs to see them). Songs are listed from 25 November 2026.</p>
   <div class="row"><button class="btn" id="signin">Sign in with Google</button><button class="btn ghost" id="signout" hidden>Sign out</button><label><input type="checkbox" id="tests"> include sessions from before the fresh start (your tests)</label></div>
   <p class="note" id="status"></p>
   <div class="tiles" id="tiles" hidden></div>
-  <div class="wrap"><table id="table" hidden><thead><tr><th>Day</th><th>Started</th><th>Minutes played</th><th>Where</th><th>Device</th></tr></thead><tbody></tbody></table></div>
+  <div class="wrap"><table id="table" hidden><thead><tr><th>Day</th><th>Started</th><th>Minutes played</th><th>Where</th><th>Device</th><th>Songs</th></tr></thead><tbody></tbody></table></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -68,8 +68,8 @@ label{color:var(--mute);font-size:14px;display:flex;gap:6px;align-items:center;c
     list.forEach(r => { if (!(r.device in devices)) devices[r.device] = 'device ' + (++n); });
     list.forEach(r => {
       const tr = document.createElement('tr'), t = new Date(r.start);
-      [new Date(r.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), String(r.minutes || 0), '', devices[r.device]].forEach((v, i) => {
-        const td = document.createElement('td'); if (i === 3) { const s = document.createElement('span'); s.className = 'tag ' + r.where; s.textContent = r.where === 'app' ? 'Windows app' : 'website'; td.appendChild(s); } else td.textContent = v; tr.appendChild(td);
+      [new Date(r.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), String(r.minutes || 0), '', devices[r.device], ''].forEach((v, i) => {
+        const td = document.createElement('td'); if (i === 5) { const pl = r.played || []; if (pl.length) { const b = document.createElement('a'); b.href = '#'; b.textContent = pl.length + (pl.length === 1 ? ' song' : ' songs'); b.style.color = 'inherit'; b.onclick = e => { e.preventDefault(); const nx = tr.nextSibling; if (nx && nx.classList && nx.classList.contains('songs')) { nx.remove(); return; } const sr = document.createElement('tr'); sr.className = 'songs'; const c = document.createElement('td'); c.colSpan = 6; c.style.cssText = 'font-size:13px;opacity:.9;padding:6px 10px 12px'; pl.forEach(x => { const d = document.createElement('div'); const m = Math.floor((x.sec || 0) / 60), sec = String((x.sec || 0) % 60).padStart(2, '0'); d.textContent = x.at + '  ' + x.s + '  · ' + x.k + ' · ' + ((x.sec || 0) < 30 ? 'skipped (' + (x.sec || 0) + ' s)' : 'listened ' + m + ':' + sec); c.appendChild(d); }); sr.appendChild(c); tr.after(sr); }; td.appendChild(b); } else td.textContent = '–'; } else if (i === 3) { const s = document.createElement('span'); s.className = 'tag ' + r.where; s.textContent = r.where === 'app' ? 'Windows app' : 'website'; td.appendChild(s); } else td.textContent = v; tr.appendChild(td);
       });
       tb.appendChild(tr);
     });

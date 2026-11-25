@@ -12,10 +12,11 @@ service cloud.firestore {
       allow read, write: if request.auth != null && code.matches('^[a-z]+-[a-z]+-[a-z]+-[a-z]+-[0-9]{3}$');
     }
     // the usage log: any copy of the radio may write its own small session line (no sign-in needed), with only
-    // these fields; only the radio's owner can read or delete it (report.html, the usage-report job)
+    // these fields (played: the songs of that session, at most 300); only the radio's owner can read or delete it (report.html, the usage-report job)
     match /usage/{id} {
       allow create, update: if id.size() < 64
-        && request.resource.data.keys().hasOnly(['day', 'start', 'minutes', 'where', 'fresh', 'device', 'lastSeen', 'code'])
+        && request.resource.data.keys().hasOnly(['day', 'start', 'minutes', 'where', 'fresh', 'device', 'lastSeen', 'code', 'played'])
+        && (!('played' in request.resource.data) || (request.resource.data.played is list && request.resource.data.played.size() <= 300))
         && request.resource.data.minutes is int && request.resource.data.minutes >= 0 && request.resource.data.minutes <= 1440
         && request.resource.data.where in ['website', 'app']
         && request.resource.data.day is string && request.resource.data.day.size() == 10;

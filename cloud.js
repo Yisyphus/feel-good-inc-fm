@@ -45,10 +45,11 @@
   C.isAnon = () => !!(C.user && C.user.isAnonymous);
   const ref = name => (C.isAnon() ? db.collection('radios').doc(C.code) : db.collection('users').doc(C.user.uid)).collection('radio').doc(name);
   // Usage log (no sign-in needed): one small line per listening session, readable only by the radio's owner.
-  // It holds the day, the start time, the minutes played, and website or app. Nothing about what was played.
-  // If the database rules do not know the radio code field yet, the line is sent again without it (so it is never lost).
+  // It holds the day, the start time, the minutes played, website or app, and the songs played (owner's choice, 25 Nov 2026).
+  // If the database rules do not know the newer fields yet (radio code, songs played), the line is sent again without
+  // them, so the session itself is never lost.
   C.logUsage = (id, data) => db.collection('usage').doc(id).set(data, { merge: true }).catch(e => {
-    if (e && e.code === 'permission-denied' && 'code' in data) { const { code, ...rest } = data; return db.collection('usage').doc(id).set(rest, { merge: true }).catch(e2 => console.warn('[usage]', e2.code || e2)); }
+    if (e && e.code === 'permission-denied' && ('code' in data || 'played' in data)) { const { code, played, ...rest } = data; return db.collection('usage').doc(id).set(rest, { merge: true }).catch(e2 => console.warn('[usage]', e2.code || e2)); }
     console.warn('[usage]', e.code || e);
   });
   let unsub = [];

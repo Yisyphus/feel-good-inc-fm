@@ -30,10 +30,12 @@ Rim's radio, built from Pale Blue Dot Radio.
 - A fresh start (R.freshStart) also gives a new code. Anonymous sign-in is switched on by the deploy (deploy.yml).
 
 ## Usage report and fresh start
-- The radio logs one small line per listening session in Firestore `usage/` (day, start, minutes, website/app, device id):
-  nothing about what was played. Only the owner's Google account can read it (`firestore.rules`).
+- The radio logs one small line per listening session in Firestore `usage/` (day, start, minutes, website/app, device id,
+  radio code) and, since 25 November 2026 at the owner's request, the songs of that session (`played`: time, name, kind,
+  seconds listened). Only the owner's Google account can read it (`firestore.rules`); report.html shows the songs.
 - The owner reads it at `rim-fm.web.app/report.html`. When the owner asks for a report here, run the
-  `Usage report` workflow (`usage-report.yml`, it only runs while the repo is private) and read its job log.
+  `Usage report` workflow (`usage-report.yml`, it only runs while the repo is private) and read its job log. While the
+  repo is public, send the owner to report.html instead.
 - "Refresh it" / "fresh start" (after the owner's testing, before Rim gets it): bump `R.freshStart` in `content.js`
   (fresh-1 → fresh-2…), publish, push. Every device then forgets its local state once (tour, mission, local library).
   Never bump it once Rim is using the radio.
