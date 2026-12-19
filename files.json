@@ -1,6 +1,6 @@
 {
  "files": {
-  "app.js": "1188a8c3b48ea25c",
+  "app.js": "f172a0fb9cc6b6ee",
   "aqua.webp": "4310b43a42030e04",
   "bg.webp": "2c55ada11354d1bc",
   "check.html": "45ae02f4328db3c4",
@@ -18,10 +18,10 @@
   "content_trivia.js": "0c99eded051486d8",
   "firebase-config.js": "2f564483690cf7d0",
   "icon.png": "9219fcf96a8f3b7c",
-  "index.html": "a35adac061baf5a7",
+  "index.html": "88fc8a0c597cd2e9",
   "jingles.js": "7f59ee5d7730845e",
   "stickers.js": "2e454ec8e83c28a4"
  },
  "server": "0efd49e271e02aeb",
- "version": "2026-11-25T16:37:08Z"
+ "version": "2026-12-19T22:25:50Z"
 }

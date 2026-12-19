@@ -2810,14 +2810,16 @@ function usagePlay(s) {
   if (usage.played.length >= 300) return;
   usageCur = { at: new Date().toTimeString().slice(0, 5), s: ((s.a ? s.a + ' – ' : '') + (s.t || '')).slice(0, 140), k: kind, sec: 0 };
   usage.played.push(usageCur); usageDirty = true;
+  clearTimeout(usagePlayT); usagePlayT = setTimeout(() => { if (usageDirty) usageWrite(); }, 15000);   // each song reaches the report soon after it starts
 }
+let usagePlayT = null;
 function usageStart() {
   if (usage || !window.Cloud || !Cloud.logUsage || !Cloud.enabled) return;
   const now = new Date();
   usage = { id: (Cloud.device || 'device') + '-' + now.getTime(), day: now.toLocaleDateString('en-CA'), start: now.toISOString(), minutes: 0, where: HELPER ? 'app' : 'website', fresh: R.freshStart || '', device: Cloud.device || '' };
   usageWrite();
 }
-setInterval(() => { if (!usage) return; if (!globalPaused && (playing || speaking)) { usage.minutes = Math.min(1440, usage.minutes + 1); usageDirty = true; } if (usageDirty && usage.minutes % 5 === 0) usageWrite(); }, 60000);
+setInterval(() => { if (!usage) return; if (!globalPaused && (playing || speaking)) { usage.minutes = Math.min(1440, usage.minutes + 1); usageDirty = true; } if (usageDirty) usageWrite(); }, 60000);   // saved every minute: the desktop app can be closed before a page-close save
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && usageDirty) usageWrite();
   if (document.hidden && HELPER && started) fetch('/api/hide', { method: 'POST' }).catch(() => {});   // can't be seen (covered): the helper hides the window, so songs keep starting
